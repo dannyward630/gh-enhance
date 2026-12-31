@@ -229,6 +229,10 @@ func init() {
 			opts.RunID = runID
 		}
 
+		// Query once before Bubble Tea takes control of the terminal.
+		if os.Getenv("ENHANCE_THEME") == "" {
+			opts.LightTerminal = !lipgloss.HasDarkBackground(os.Stdin, os.Stdout)
+		}
 		p := tea.NewProgram(tui.NewModel(opts))
 		if _, err := p.Run(); err != nil {
 			log.Error("failed starting program", "err", err)

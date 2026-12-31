@@ -25,20 +25,21 @@ type paneItemStyles struct {
 }
 
 type colors struct {
-	darkColor      color.Color
-	darkerColor    color.Color
-	lightColor     color.Color
-	errorColor     color.Color
-	warnColor      color.Color
-	successColor   color.Color
-	mergedColor    color.Color
-	focusedColor   color.Color
-	unfocusedColor color.Color
-	subtleWhite    color.Color
-	grayColor      color.Color
-	whiteColor     color.Color
-	faintColor     color.Color
-	fainterColor   color.Color
+	darkColor       color.Color
+	darkerColor     color.Color
+	statusTextColor color.Color
+	lightColor      color.Color
+	errorColor      color.Color
+	warnColor       color.Color
+	successColor    color.Color
+	mergedColor     color.Color
+	focusedColor    color.Color
+	unfocusedColor  color.Color
+	subtleWhite     color.Color
+	grayColor       color.Color
+	whiteColor      color.Color
+	faintColor      color.Color
+	fainterColor    color.Color
 }
 
 type styles struct {
@@ -120,12 +121,34 @@ func makeStyles() styles {
 		grayColor:      lipgloss.Darken(t.White, 0.4),
 	}
 
+	colors.statusTextColor = colors.darkerColor
+
 	errorBgStyle := lipgloss.NewStyle().Background(lipgloss.Darken(t.Red, 0.8))
 	warningBgStyle := lipgloss.NewStyle().Background(lipgloss.Darken(t.Yellow, 0.8))
 	bg := lipgloss.Darken(t.Bg, 0.4)
 	brighterBg := lipgloss.Darken(t.Bg, 0.1)
 	unfocusedBg := lipgloss.Darken(focusedColor, 0.5)
 	unfocusedFg := lipgloss.Darken(focusedColor, 0.1)
+	var rowText color.Color = t.White
+	var focusedLabelText color.Color = t.Black
+	badgeBackground := colors.darkerColor
+	var badgeText color.Color = t.BrightWhite
+	keyStyle := lipgloss.NewStyle().Background(badgeBackground).Padding(0, 1)
+	if !t.Dark {
+		bg = lipgloss.Lighten(t.Bg, 0.4)
+		brighterBg = lipgloss.Lighten(t.Bg, 0.2)
+		colors.fainterColor = lipgloss.Lighten(t.Bg, 0.65)
+		colors.unfocusedColor = lipgloss.Lighten(focusedColor, 0.8)
+		colors.lightColor = focusedColor
+		colors.subtleWhite = t.Fg
+		colors.whiteColor = t.Fg
+		colors.statusTextColor = color.White
+		rowText = t.Black
+		focusedLabelText = color.White
+		badgeBackground = colors.unfocusedColor
+		badgeText = t.Fg
+		keyStyle = keyStyle.Background(badgeBackground).Foreground(badgeText)
+	}
 	headerBg := colors.fainterColor
 
 	baseTitleStyle := lipgloss.NewStyle().Bold(true).Margin(0)
@@ -148,14 +171,14 @@ func makeStyles() styles {
 			Background(headerBg),
 		logoStyle:   lipgloss.NewStyle().Foreground(t.BrightGreen).Background(headerBg),
 		footerStyle: lipgloss.NewStyle().Background(colors.fainterColor).PaddingLeft(1),
-		helpButtonStyle: lipgloss.NewStyle().Background(colors.darkerColor).Foreground(
-			t.BrightWhite).PaddingLeft(1).PaddingRight(1),
+		helpButtonStyle: lipgloss.NewStyle().Background(badgeBackground).Foreground(
+			badgeText).PaddingLeft(1).PaddingRight(1),
 		helpPaneStyle: lipgloss.NewStyle().PaddingLeft(1).PaddingRight(1).PaddingBottom(1).Border(
 			lipgloss.NormalBorder(),
 			true, false, false, false).
 			BorderForeground(colors.fainterColor),
 
-		focusedPaneTitleStyle:      baseTitleStyle.Foreground(t.Black),
+		focusedPaneTitleStyle:      baseTitleStyle.Foreground(focusedLabelText),
 		unfocusedPaneTitleStyle:    baseTitleStyle.Foreground(t.Fg),
 		focusedPaneTitleBarStyle:   lipgloss.NewStyle().Bold(true).PaddingRight(0).MarginBottom(1),
 		unfocusedPaneTitleBarStyle: lipgloss.NewStyle().Bold(true).PaddingRight(0).MarginBottom(1),
@@ -180,7 +203,7 @@ func makeStyles() styles {
 				Foreground(unfocusedFg).
 				Background(bg),
 
-			focusedTitleStyle: lipgloss.NewStyle().Bold(true).Foreground(t.White),
+			focusedTitleStyle: lipgloss.NewStyle().Bold(true).Foreground(rowText),
 			focusedSelectedTitleStyle: lipgloss.NewStyle().
 				Bold(true).
 				Foreground(focusedColor).
@@ -190,14 +213,14 @@ func makeStyles() styles {
 				Foreground(colors.subtleWhite),
 
 			selectedDescStyle: lipgloss.NewStyle().
-				Foreground(t.White).
+				Foreground(rowText).
 				PaddingLeft(2).
 				Background(bg),
 			descStyle: lipgloss.NewStyle().
 				Foreground(colors.faintColor).
 				PaddingLeft(2),
 			focusedSelectedDescStyle: lipgloss.NewStyle().
-				Foreground(t.White).
+				Foreground(rowText).
 				PaddingLeft(2).
 				Background(brighterBg),
 		},
@@ -263,10 +286,7 @@ func makeStyles() styles {
 		}, true, false, true, false).BorderForeground(colors.darkColor),
 		scrollbarThumbStyle: lipgloss.NewStyle().Foreground(colors.darkColor),
 		scrollbarTrackStyle: lipgloss.NewStyle().Foreground(colors.faintColor),
-		keyStyle: lipgloss.NewStyle().
-			Background(colors.fainterColor).
-			Background(colors.darkerColor).
-			Padding(0, 1),
+		keyStyle:            keyStyle,
 	}
 }
 

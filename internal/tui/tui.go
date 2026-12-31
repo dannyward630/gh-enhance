@@ -83,10 +83,11 @@ type model struct {
 }
 
 type ModelOpts struct {
-	Flat     bool
-	Repo     string
-	PRNumber string // non-empty when in PR context
-	RunID    string // non-empty when in run mode (no PR context)
+	Flat          bool
+	Repo          string
+	PRNumber      string // non-empty when in PR context
+	RunID         string // non-empty when in run mode (no PR context)
+	LightTerminal bool
 
 	// For testing
 	API                     *api.API
@@ -97,7 +98,11 @@ type ModelOpts struct {
 
 func NewModel(opts ModelOpts) model {
 	tint.NewDefaultRegistry()
-	tint.SetTintID(tint.TintTokyoNightStorm.ID)
+	defaultTheme := tint.TintTokyoNightStorm.ID
+	if opts.LightTerminal {
+		defaultTheme = tint.TintTokyoNightLight.ID
+	}
+	tint.SetTintID(defaultTheme)
 	theme := os.Getenv("ENHANCE_THEME")
 	if theme != "" {
 		tint.SetTintID(theme)
@@ -172,6 +177,9 @@ func NewModel(opts ModelOpts) model {
 	h := help.New()
 	h.Styles.FullKey = lipgloss.NewStyle().Foreground(s.colors.lightColor)
 	h.Styles.FullDesc = lipgloss.NewStyle().Foreground(s.tint.BrightWhite)
+	if !s.tint.Dark {
+		h.Styles.FullDesc = h.Styles.FullDesc.Foreground(s.tint.Fg)
+	}
 	h.Styles.FullSeparator = lipgloss.NewStyle().Foreground(lipgloss.Blue)
 	h.Styles.Ellipsis = lipgloss.NewStyle().Foreground(lipgloss.Blue)
 
@@ -837,20 +845,28 @@ func (m *model) viewRepo(width int, bgStyle lipgloss.Style) string {
 		status = makePill(
 			fmt.Sprintf("%s %s", MergedIcon, "Merged"),
 			lipgloss.NewStyle().
-				Foreground(m.styles.colors.darkerColor),
+				Foreground(m.styles.colors.statusTextColor),
 			m.styles.colors.mergedColor,
 		)
 	} else if m.pr.IsDraft {
-		status = makePill(fmt.Sprintf("%s %s", DraftIcon, "Draft"),
-			lipgloss.NewStyle().Foreground(m.styles.colors.darkerColor), m.styles.colors.whiteColor)
+		status = makePill(
+			fmt.Sprintf("%s %s", DraftIcon, "Draft"),
+			lipgloss.NewStyle().
+				Foreground(m.styles.colors.statusTextColor),
+			m.styles.colors.whiteColor,
+		)
 	} else if m.pr.Closed {
-		status = makePill(fmt.Sprintf("%s %s", ClosedIcon, "Closed"),
-			lipgloss.NewStyle().Foreground(m.styles.colors.darkerColor), m.styles.colors.errorColor)
+		status = makePill(
+			fmt.Sprintf("%s %s", ClosedIcon, "Closed"),
+			lipgloss.NewStyle().
+				Foreground(m.styles.colors.statusTextColor),
+			m.styles.colors.errorColor,
+		)
 	} else {
 		status = makePill(
 			fmt.Sprintf("%s %s", OpenIcon, "Open"),
 			lipgloss.NewStyle().
-				Foreground(m.styles.colors.darkerColor),
+				Foreground(m.styles.colors.statusTextColor),
 			m.styles.colors.successColor,
 		)
 	}
@@ -904,7 +920,7 @@ func (m *model) viewRunModeHeader(bgStyle lipgloss.Style, logo string, logoWidth
 		statusColor = m.styles.colors.warnColor
 	}
 	status := makePill(statusText,
-		lipgloss.NewStyle().Foreground(m.styles.colors.darkerColor), statusColor)
+		lipgloss.NewStyle().Foreground(m.styles.colors.statusTextColor), statusColor)
 
 	repoName := bgStyle.Foreground(m.styles.colors.darkColor).Bold(true).Render(m.repo)
 	separator := bgStyle.Foreground(m.styles.colors.faintColor).Render(" ⋅ ")

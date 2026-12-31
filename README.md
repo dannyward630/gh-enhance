@@ -82,6 +82,10 @@ Thank you to all past and existing sponsors! 🙏🏽
 
 `ENHANCE` has an extensive docs site at [https://www.gh-dash.dev/companions/enhance/getting-started/](https://www.gh-dash.dev/companions/enhance/getting-started/).
 
+## Terminal colors
+
+The dashboard selects a light or dark Tokyo Night palette based on the terminal background. Set `ENHANCE_THEME` to override it, for example `ENHANCE_THEME=tokyo_night_light gh enhance`.
+
 ## 👥 Discord
 
 Have questions? Join our [Discord community](https://discord.gg/SXNXp9NctV)!
